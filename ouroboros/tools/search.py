@@ -16,8 +16,14 @@ def _web_search(ctx: ToolContext, query: str) -> str:
     try:
         from openai import OpenAI
         client = OpenAI(api_key=api_key)
+        
+        # Get model from env, strip provider prefix if present (e.g., "openai/gpt-4o" -> "gpt-4o")
+        model = os.environ.get("OUROBOROS_WEBSEARCH_MODEL", "gpt-4o")
+        if "/" in model:
+            model = model.split("/", 1)[1]
+        
         resp = client.responses.create(
-            model=os.environ.get("OUROBOROS_WEBSEARCH_MODEL", "gpt-4o"),
+            model=model,
             tools=[{"type": "web_search"}],
             tool_choice="auto",
             input=query,
